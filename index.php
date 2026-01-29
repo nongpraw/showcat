@@ -1,53 +1,95 @@
-<?php include "db_connect.php"; ?>
+<?php
+include "db_connect.php";
+$result = $conn->query("SELECT * FROM CatBreeds WHERE is_visible = 1 ORDER BY id DESC");
+?>
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<title>จัดการสายพันธุ์แมว</title>
+<title>Cat Breeds</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body{
+    background: linear-gradient(120deg,#f6f9ff,#eef2ff);
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+.header{
+    text-align:center;
+    padding:50px 20px;
+}
+
+.header h1{
+    font-weight:700;
+    color:#2c3e50;
+}
+
+.header p{
+    color:#6c757d;
+    font-size:18px;
+}
+
+.card{
+    border:none;
+    border-radius:16px;
+    overflow:hidden;
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 15px 30px rgba(0,0,0,.12);
+}
+
+.card img{
+    height:220px;
+    object-fit:cover;
+}
+
+.btn-custom{
+    background:#4f46e5;
+    color:#fff;
+    border-radius:30px;
+    transition:0.3s;
+}
+
+.btn-custom:hover{
+    background:#4338ca;
+    color:#fff;
+}
+</style>
 </head>
-<body class="bg-light">
 
-<div class="container mt-4">
-<div class="card shadow">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <strong>รายการสายพันธุ์แมว</strong>
-    <a href="form.php" class="btn btn-success btn-sm">+ เพิ่มข้อมูล</a>
-  </div>
+<body>
 
-  <div class="card-body p-0">
-    <table class="table table-hover mb-0 text-center align-middle">
-      <thead class="table-primary">
-        <tr>
-          <th>ID</th>
-          <th>รูป</th>
-          <th>ชื่อ (TH)</th>
-          <th>ชื่อ (EN)</th>
-          <th>สถานะ</th>
-        </tr>
-      </thead>
-      <tbody>
-      <?php
-      $res = $conn->query("SELECT * FROM CatBreeds ORDER BY id DESC");
-      while($row = $res->fetch_assoc()):
-      ?>
-        <tr>
-          <td><?= $row['id'] ?></td>
-          <td>
-            <?php if($row['image_url']): ?>
-              <img src="uploads/<?= $row['image_url'] ?>" width="80">
-            <?php endif; ?>
-          </td>
-          <td><?= $row['name_th'] ?></td>
-          <td><?= $row['name_en'] ?></td>
-          <td>
-            <?= $row['is_visible'] ? 'แสดง' : 'ไม่แสดง' ?>
-          </td>
-        </tr>
-      <?php endwhile; ?>
-      </tbody>
-    </table>
-  </div>
+<div class="header">
+    <h1>Cat Breeds</h1>
+    <p>Discover popular cat breeds and their unique characteristics</p>
+</div>
+
+<div class="container pb-5">
+<div class="row">
+<?php while($row = $result->fetch_assoc()): ?>
+<div class="col-md-4 mb-4">
+    <div class="card h-100">
+        <img src="uploads/<?= htmlspecialchars($row['image_url']) ?>"
+             onerror="this.src='https://via.placeholder.com/400x250?text=No+Image'">
+
+        <div class="card-body d-flex flex-column">
+            <h5 class="fw-bold"><?= htmlspecialchars($row['name_th']) ?></h5>
+            <p class="text-muted small">
+                <?= mb_substr($row['description'],0,90) ?>...
+            </p>
+
+            <a href="detail.php?id=<?= $row['id'] ?>"
+               class="btn btn-custom mt-auto">
+               View details
+            </a>
+        </div>
+    </div>
+</div>
+<?php endwhile; ?>
 </div>
 </div>
 

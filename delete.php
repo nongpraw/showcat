@@ -1,6 +1,5 @@
 <?php
-include "db.php";
-$stmt = $conn->prepare("DELETE FROM users WHERE id=?");
-$stmt->bind_param("i", $_GET['id']);
-$stmt->execute();
-header("Location: index.php");
+include "db_connect.php";
+$id = $_GET['id'];
+$conn->query("DELETE FROM CatBreeds WHERE id=$id");
+header("Location: admin_index.php");

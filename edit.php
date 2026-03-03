@@ -41,10 +41,11 @@ body{
 /* Image preview */
 .preview-img{
     width:100%;
-    height:260px;
+    height:300px; /* ปรับให้สูงขึ้นนิดหน่อยให้เห็นรูปชัดๆ */
     object-fit:cover;
     border-radius:16px;
     box-shadow:0 10px 20px rgba(0,0,0,.2);
+    background-color: #f8f9fa;
 }
 
 /* Form controls */
@@ -65,6 +66,7 @@ body{
     color:#fff;
     border-radius:30px;
     padding:12px 30px;
+    border: none;
 }
 
 .btn-save:hover{
@@ -87,71 +89,78 @@ body{
 
 <div class="card edit-card">
 
-<!-- Header -->
-<div class="edit-header">
-    <h3 class="mb-0">Edit Cat Breed Information</h3>
-    <small>Update details and manage visibility</small>
+<div class="edit-header text-center">
+    <h3 class="mb-1">Edit Cat Breed Information</h3>
+    <p class="mb-0 opacity-75">แก้ไขข้อมูลและจัดการการมองเห็นของสายพันธุ์แมว</p>
 </div>
 
-<!-- Body -->
-<div class="card-body p-4">
+<div class="card-body p-4 p-md-5">
 
-<!-- Image preview -->
 <div class="mb-4 text-center">
-    <img src="uploads/<?= htmlspecialchars($row['image_url']) ?>"
+    <?php 
+        // ใช้ basename ดึงแค่ชื่อไฟล์ออกมา เพื่อแก้ปัญหารูปงานเก่าไม่ขึ้น
+        $clean_img = basename($row['image_url']); 
+    ?>
+    <img src="uploads/<?= htmlspecialchars($clean_img) ?>"
          class="preview-img"
-         onerror="this.src='https://via.placeholder.com/600x300?text=No+Image'">
+         onerror="this.src='https://via.placeholder.com/600x300?text=No+Image+Found'">
+    <div class="mt-2 text-muted small">รูปภาพปัจจุบัน</div>
 </div>
 
 <form action="update.php" method="post" enctype="multipart/form-data">
 
 <input type="hidden" name="id" value="<?= $row['id'] ?>">
 
-<div class="mb-3">
-    <label class="form-label">Name (Thai)</label>
-    <input type="text" name="name_th" class="form-control"
-           value="<?= htmlspecialchars($row['name_th']) ?>" required>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Name (Thai)</label>
+        <input type="text" name="name_th" class="form-control"
+               value="<?= htmlspecialchars($row['name_th']) ?>" required>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Name (English)</label>
+        <input type="text" name="name_en" class="form-control"
+               value="<?= htmlspecialchars($row['name_en']) ?>" required>
+    </div>
 </div>
 
 <div class="mb-3">
-    <label class="form-label">Name (English)</label>
-    <input type="text" name="name_en" class="form-control"
-           value="<?= htmlspecialchars($row['name_en']) ?>" required>
+    <label class="form-label">Description (ประวัติ/รายละเอียด)</label>
+    <textarea name="description" class="form-control" rows="4" required><?= htmlspecialchars($row['description']) ?></textarea>
 </div>
 
 <div class="mb-3">
-    <label class="form-label">Description</label>
-    <textarea name="description" class="form-control" rows="3" required><?= htmlspecialchars($row['description']) ?></textarea>
-</div>
-
-<div class="mb-3">
-    <label class="form-label">Characteristics</label>
+    <label class="form-label">Characteristics (ลักษณะเด่น)</label>
     <textarea name="characteristics" class="form-control" rows="2"><?= htmlspecialchars($row['characteristics']) ?></textarea>
 </div>
 
 <div class="mb-3">
-    <label class="form-label">Care Instructions</label>
+    <label class="form-label">Care Instructions (การดูแล)</label>
     <textarea name="care_instructions" class="form-control" rows="2"><?= htmlspecialchars($row['care_instructions']) ?></textarea>
 </div>
 
 <div class="mb-3">
-    <label class="form-label">Change Image</label>
-    <input type="file" name="image" class="form-control">
+    <label class="form-label">Change Image (อัปโหลดรูปใหม่)</label>
+    <input type="file" name="image" class="form-control" accept="image/*">
+    <small class="text-muted">* ปล่อยว่างไว้หากไม่ต้องการเปลี่ยนรูปภาพ</small>
 </div>
 
 <div class="mb-4">
-    <label class="form-label">Status</label>
+    <label class="form-label">Status (สถานะการแสดงผล)</label>
     <select name="is_visible" class="form-select">
-        <option value="1" <?= $row['is_visible'] ? 'selected' : '' ?>>Active</option>
-        <option value="0" <?= !$row['is_visible'] ? 'selected' : '' ?>>Hidden</option>
+        <option value="1" <?= $row['is_visible'] == 1 ? 'selected' : '' ?>>Active (แสดง)</option>
+        <option value="0" <?= $row['is_visible'] == 0 ? 'selected' : '' ?>>Hidden (ซ่อน)</option>
     </select>
 </div>
 
-<div class="d-flex justify-content-between">
+<hr class="my-4">
+
+<div class="d-flex justify-content-between align-items-center">
     <a href="admin_index.php" class="btn btn-outline-secondary btn-cancel">
         Cancel
     </a>
-    <button class="btn btn-save">
+    <button type="submit" class="btn btn-save shadow-sm">
         Save changes
     </button>
 </div>

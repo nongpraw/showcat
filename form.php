@@ -56,17 +56,30 @@ body{
     box-shadow:0 0 0 .2rem rgba(99,102,241,.25);
 }
 
+/* ปรับแต่งส่วน Preview รูปภาพ */
+#imagePreview {
+    width: 100%;
+    max-height: 250px;
+    object-fit: cover;
+    border-radius: 14px;
+    display: none; /* ซ่อนไว้ก่อนจนกว่าจะเลือกรูป */
+    margin-bottom: 15px;
+    border: 2px dashed #d1d5db;
+}
+
 /* Buttons */
 .btn-save{
     background:#3b82f6;
     color:#fff;
     border-radius:30px;
     padding:12px 34px;
+    border: none;
+    transition: 0.3s;
 }
 
 .btn-save:hover{
     background:#2563eb;
-    color:#fff;
+    transform: translateY(-2px);
 }
 
 .btn-cancel{
@@ -84,63 +97,68 @@ body{
 
 <div class="card form-card">
 
-<!-- Header -->
-<div class="form-header">
+<div class="form-header text-center">
     <h3>Add New Cat Breed</h3>
-    <small>Fill in the information below</small>
+    <p class="mb-0 opacity-75">เพิ่มข้อมูลสายพันธุ์แมวใหม่เข้าสู่ระบบ</p>
 </div>
 
-<!-- Body -->
 <div class="form-body">
 
 <form action="save.php" method="post" enctype="multipart/form-data">
 
-<div class="mb-3">
-    <label class="form-label">Name (Thai)</label>
-    <input type="text" name="name_th" class="form-control" required>
-</div>
+    <div class="text-center">
+        <img id="imagePreview" src="#" alt="Image Preview">
+    </div>
 
-<div class="mb-3">
-    <label class="form-label">Name (English)</label>
-    <input type="text" name="name_en" class="form-control" required>
-</div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Name (Thai)</label>
+            <input type="text" name="name_th" class="form-control" placeholder="เช่น แมววิเชียรมาศ" required>
+        </div>
 
-<div class="mb-3">
-    <label class="form-label">Description</label>
-    <textarea name="description" class="form-control" rows="3" required></textarea>
-</div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Name (English)</label>
+            <input type="text" name="name_en" class="form-control" placeholder="เช่น Siamese Cat" required>
+        </div>
+    </div>
 
-<div class="mb-3">
-    <label class="form-label">Characteristics</label>
-    <textarea name="characteristics" class="form-control" rows="2"></textarea>
-</div>
+    <div class="mb-3">
+        <label class="form-label">Description (รายละเอียด)</label>
+        <textarea name="description" class="form-control" rows="3" placeholder="ประวัติความเป็นมา..." required></textarea>
+    </div>
 
-<div class="mb-3">
-    <label class="form-label">Care Instructions</label>
-    <textarea name="care_instructions" class="form-control" rows="2"></textarea>
-</div>
+    <div class="mb-3">
+        <label class="form-label">Characteristics (ลักษณะเด่น)</label>
+        <textarea name="characteristics" class="form-control" rows="2" placeholder="นิสัยหรือลักษณะภายนอก..."></textarea>
+    </div>
 
-<div class="mb-3">
-    <label class="form-label">Image</label>
-    <input type="file" name="image" class="form-control">
-</div>
+    <div class="mb-3">
+        <label class="form-label">Care Instructions (การดูแล)</label>
+        <textarea name="care_instructions" class="form-control" rows="2" placeholder="วิธีการเลี้ยงดูที่เหมาะสม..."></textarea>
+    </div>
 
-<div class="mb-4">
-    <label class="form-label">Status</label>
-    <select name="is_visible" class="form-select">
-        <option value="1">Active</option>
-        <option value="0">Hidden</option>
-    </select>
-</div>
+    <div class="mb-3">
+        <label class="form-label">Image (รูปภาพ)</label>
+        <input type="file" name="image" id="imageInput" class="form-control" accept="image/*" required>
+        <small class="text-muted">* แนะนำรูปทรงสี่เหลี่ยมแนวนอน</small>
+    </div>
 
-<div class="d-flex justify-content-between">
-    <a href="admin_index.php" class="btn btn-outline-secondary btn-cancel">
-        Cancel
-    </a>
-    <button type="submit" class="btn btn-save">
-        Save
-    </button>
-</div>
+    <div class="mb-4">
+        <label class="form-label">Status (การแสดงผล)</label>
+        <select name="is_visible" class="form-select">
+            <option value="1">Active (แสดงหน้าเว็บ)</option>
+            <option value="0">Hidden (ซ่อนไว้ก่อน)</option>
+        </select>
+    </div>
+
+    <div class="d-flex justify-content-between pt-2">
+        <a href="admin_index.php" class="btn btn-outline-secondary btn-cancel">
+            Cancel
+        </a>
+        <button type="submit" class="btn btn-save shadow-sm">
+            Save Breed
+        </button>
+    </div>
 
 </form>
 
@@ -150,6 +168,19 @@ body{
 </div>
 </div>
 </div>
+
+<script>
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+
+    imageInput.onchange = evt => {
+        const [file] = imageInput.files;
+        if (file) {
+            imagePreview.src = URL.createObjectURL(file);
+            imagePreview.style.display = 'block';
+        }
+    }
+</script>
 
 </body>
 </html>

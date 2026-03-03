@@ -1,18 +1,19 @@
 <?php
 include "db_connect.php";
+// ดึงข้อมูลทั้งหมดจาก CatBreeds
 $result = $conn->query("SELECT * FROM CatBreeds ORDER BY id DESC");
 ?>
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<title>Admin Panel</title>
+<title>Admin Panel - Manage Cat Breeds</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
 <style>
 body{
     background: linear-gradient(120deg,#eef2ff,#f8fafc);
-    font-family:'Segoe UI',Tahoma,sans-serif;
+    font-family:'Segoe UI', Tahoma, sans-serif;
 }
 
 /* Header */
@@ -45,12 +46,14 @@ body{
     vertical-align:middle;
 }
 
+/* ปรับแต่งรูปภาพในตารางให้เต็มกรอบ */
 .table img{
     width:90px;
     height:65px;
-    object-fit:cover;
+    object-fit: cover; /* ทำให้รูปเต็มกรอบพอดี ไม่เบี้ยว */
     border-radius:10px;
     box-shadow:0 4px 10px rgba(0,0,0,.15);
+    background-color: #eee;
 }
 
 /* Status badge */
@@ -70,6 +73,7 @@ body{
     color:#fff;
     border-radius:30px;
     padding:10px 20px;
+    text-decoration: none;
 }
 
 .btn-add:hover{
@@ -89,19 +93,17 @@ body{
 
 <div class="container py-4">
 
-<!-- Header -->
 <div class="admin-header d-flex justify-content-between align-items-center">
     <div>
         <h2 class="mb-1">Admin Panel</h2>
         <p class="mb-0">Manage cat breed information</p>
     </div>
-    <a href="form.php" class="btn btn-add">
-        Add new breed
+    <a href="form.php" class="btn btn-add shadow-sm">
+        + Add new breed
     </a>
 </div>
 
-<!-- Content -->
-<div class="card">
+<div class="card shadow-sm">
 <div class="card-body">
 
 <table class="table table-hover text-center align-middle">
@@ -121,7 +123,14 @@ body{
     <td><?= $row['id'] ?></td>
 
     <td>
-        <img src="uploads/<?= htmlspecialchars($row['image_url']) ?>"
+        <?php 
+            /* แก้ปัญหาตรงนี้: ใช้ basename() เพื่อดึงเฉพาะชื่อไฟล์ 
+               เช่น 'cat_1/cat.jpg' จะเหลือแค่ 'cat.jpg' 
+            */
+            $image_file = basename($row['image_url']); 
+            $image_path = "uploads/" . $image_file;
+        ?>
+        <img src="<?= $image_path ?>"
              onerror="this.src='https://via.placeholder.com/90x65?text=No+Image'">
     </td>
 
@@ -132,28 +141,30 @@ body{
 
     <td>
         <?php if($row['is_visible']): ?>
-            <span class="badge badge-active">Active</span>
+            <span class="badge badge-active text-white rounded-pill">Active</span>
         <?php else: ?>
-            <span class="badge badge-hidden">Hidden</span>
+            <span class="badge badge-hidden text-white rounded-pill">Hidden</span>
         <?php endif; ?>
     </td>
 
     <td>
-        <a href="edit.php?id=<?= $row['id'] ?>" 
-           class="btn btn-warning btn-sm btn-action">
-           Edit
-        </a>
+        <div class="btn-group gap-1">
+            <a href="edit.php?id=<?= $row['id'] ?>" 
+               class="btn btn-warning btn-sm btn-action">
+               Edit
+            </a>
 
-        <a href="toggle.php?id=<?= $row['id'] ?>" 
-           class="btn btn-info btn-sm btn-action text-white">
-           Toggle
-        </a>
+            <a href="toggle.php?id=<?= $row['id'] ?>" 
+               class="btn btn-info btn-sm btn-action text-white">
+               Toggle
+            </a>
 
-        <a href="delete.php?id=<?= $row['id'] ?>" 
-           class="btn btn-danger btn-sm btn-action"
-           onclick="return confirm('Are you sure you want to delete this item?')">
-           Delete
-        </a>
+            <a href="delete.php?id=<?= $row['id'] ?>" 
+               class="btn btn-danger btn-sm btn-action"
+               onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบรายการนี้?')">
+               Delete
+            </a>
+        </div>
     </td>
 </tr>
 <?php endwhile; ?>
